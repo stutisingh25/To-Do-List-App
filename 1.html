@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Simple Dark To-Do App</title>
+<style>
+  body {
+    margin: 0;
+    padding: 20px;
+    background: #0d1117;
+    font-family: Arial, sans-serif;
+    color: #e6edf3;
+  }
+
+  .container {
+    max-width: 600px;
+    margin: auto;
+  }
+
+  h1 {
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  .add-box {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  input, select {
+    flex: 1;
+    padding: 10px;
+    background: #161b22;
+    color: #fff;
+    border: 1px solid #30363d;
+    border-radius: 6px;
+  }
+
+  button {
+    padding: 10px 14px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+  }
+
+  .btn-add {
+    background: #238636;
+    color: #fff;
+  }
+
+  ul {
+    list-style: none;
+    padding: 0;
+  }
+
+  li {
+    background: #161b22;
+    border: 1px solid #30363d;
+    padding: 12px;
+    margin-bottom: 10px;
+    border-radius: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .left {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .completed span {
+    text-decoration: line-through;
+    opacity: 0.6;
+  }
+
+  .actions button {
+    background: transparent;
+    color: #fff;
+    border: 1px solid #30363d;
+    margin-left: 6px;
+  }
+
+  .tag {
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    border: 1px solid #30363d;
+  }
+
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Dark To-Do List</h1>
+
+  <div class="add-box">
+    <input id="taskInput" type="text" placeholder="Add task..." />
+    <select id="categoryInput">
+      <option>General</option>
+      <option>Work</option>
+      <option>Personal</option>
+    </select>
+    <button class="btn-add" onclick="addTask()">Add</button>
+  </div>
+
+  <ul id="taskList"></ul>
+</div>
+
+<script>
+  let tasks = JSON.parse(localStorage.getItem("darkTasks")) || [];
+
+  function save() {
+    localStorage.setItem("darkTasks", JSON.stringify(tasks));
+  }
+
+  function render() {
+    const list = document.getElementById("taskList");
+    list.innerHTML = "";
+
+    tasks.forEach((t, i) => {
+      const li = document.createElement("li");
+      li.className = t.completed ? "completed" : "";
+
+      li.innerHTML = `
+        <div class="left">
+          <input type="checkbox" ${t.completed ? "checked" : ""} onclick="toggle(${i})">
+          <span ondblclick="edit(${i})">${t.text}</span>
+          <div class="tag">${t.category}</div>
+        </div>
+        <div class="actions">
+          <button onclick="edit(${i})">Edit</button>
+          <button onclick="del(${i})">Delete</button>
+        </div>
+      `;
+
+      list.appendChild(li);
+    });
+
+    save();
+  }
+
+  function addTask() {
+    const text = document.getElementById("taskInput").value;
+    const cat = document.getElementById("categoryInput").value;
+    if (!text.trim()) return;
+
+    tasks.push({ text, category: cat, completed: false });
+    document.getElementById("taskInput").value = "";
+    render();
+  }
+
+  function toggle(i) {
+    tasks[i].completed = !tasks[i].completed;
+    render();
+  }
+
+  function del(i) {
+    tasks.splice(i, 1);
+    render();
+  }
+
+  function edit(i) {
+    const newText = prompt("Edit task", tasks[i].text);
+    if (newText !== null && newText.trim()) {
+      tasks[i].text = newText;
+      render();
+    }
+  }
+
+  render();
+</script>
+</body>
+</html>
